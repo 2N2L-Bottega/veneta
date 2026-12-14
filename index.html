@@ -67,6 +67,7 @@ p{line-height:1.52}
 html[data-theme=light] .psum span{border-color:#0003}
 html[data-theme=light] .psum span b{color:#3f4c51}
 #prompt.flash{animation:pfl .9s ease}
+#prompt.typing{border-color:#00BFF5}
 @keyframes pfl{0%{border-color:#00BFF5;box-shadow:0 0 0 4px #00BFF555}100%{}}
 .refsel{display:flex;flex-direction:column;gap:6px;margin:6px 0 14px}
 .refsel .tag{margin-bottom:2px}
@@ -1220,12 +1221,23 @@ function buildPrompt(){
   if(PR.extra&&PR.extra.trim())lines.push("Additional wish: "+PR.extra.trim());
   return lines.join("\n");
 }
-let pDirty=false;
+let pDirty=false,PTARGET="",pType=0;
+function typePrompt(ta,t){ // Schreibmaschine: ab der ersten Änderung neu tippen, schnell
+  cancelAnimationFrame(pType);const from=PTARGET||ta.value;PTARGET=t;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches||!from&&!ta.value&&document.visibilityState!=="visible"){ta.value=t;return;}
+  let i=0;const old=ta.value;while(i<old.length&&i<t.length&&old[i]===t[i])i++;
+  i=Math.max(0,t.lastIndexOf("\n",i-1)+1); // ab Zeilenanfang der Änderung
+  const total=t.length-i,step=Math.max(6,Math.ceil(total/55));let pos=i;ta.classList.add("typing");
+  const tick=()=>{pos=Math.min(t.length,pos+step);ta.value=t.slice(0,pos)+(pos<t.length?"▍":"");
+    const lh=parseFloat(getComputedStyle(ta).lineHeight)||18;const line=t.slice(0,pos).split("\n").length;const want=line*lh-ta.clientHeight*0.6;if(want>ta.scrollTop)ta.scrollTop=want;
+    if(pos<t.length)pType=requestAnimationFrame(tick);else{ta.value=t;ta.classList.remove("typing");}};
+  pType=requestAnimationFrame(tick);
+}
 function updatePrompt(force){
   drawPSum();
   const ta=document.getElementById("prompt");if(!ta)return;
   if(pDirty&&!force)return;
-  const t=buildPrompt();if(ta.value!==t){ta.value=t;if(force){ta.classList.remove("flash");void ta.offsetWidth;ta.classList.add("flash");}}
+  const t=buildPrompt();if(PTARGET!==t||force){typePrompt(ta,t);if(force){ta.classList.remove("flash");void ta.offsetWidth;ta.classList.add("flash");}}
   pDirty=false;document.getElementById("pdirty").textContent="";
 }
 function drawPSum(){
@@ -1458,12 +1470,12 @@ initViewer();
 document.getElementById("reset").onclick=()=>{snap();S=fromPreset(S.v);S.notes="";document.getElementById("notes").value="";selId=null;render();};
 document.querySelectorAll('input[name="refmode"]').forEach(r=>r.onchange=()=>updatePrompt());
 document.getElementById("pextra").oninput=e=>{S.pr=S.pr||{mood:"day",fmt:"169"};S.pr.extra=e.target.value;persist();updatePrompt();};
-document.getElementById("prompt").oninput=()=>{pDirty=true;document.getElementById("pdirty").textContent=T("k_dirty");};
+document.getElementById("prompt").oninput=()=>{cancelAnimationFrame(pType);document.getElementById("prompt").classList.remove("typing");pDirty=true;document.getElementById("pdirty").textContent=T("k_dirty");};
 document.getElementById("genprompt").onclick=()=>{updatePrompt(true);const d=new Date();setStat(T("k_made",{t:d.toLocaleTimeString(LANG==="it"?"it-IT":"de-DE",{hour:"2-digit",minute:"2-digit"})}));};
 document.querySelectorAll("#langsw button").forEach(b=>b.onclick=()=>{LANG=b.dataset.l;lsSet("r13b_lang",LANG);applyStatic();closePop(false);render();});
 document.getElementById("themesw").onclick=()=>setTheme(document.documentElement.dataset.theme==="light"?"dark":"light");
 document.getElementById("share").onclick=async()=>{persist();const st=document.getElementById("sharestat");try{await navigator.clipboard.writeText(shareUrl());st.textContent=T("share_ok");}catch(e){st.textContent=T("share_err");}};
-document.getElementById("copyprompt").onclick=async()=>{const t=document.getElementById("prompt").value;try{await navigator.clipboard.writeText(t);setStat(refMode()==="render"?T("k_ok_render"):refMode()==="photo"?T("k_ok_photo"):T("k_ok"));}catch(e){const ta=document.getElementById("prompt");ta.focus();ta.select();setStat(T("k_err"));}};
+document.getElementById("copyprompt").onclick=async()=>{const ta_=document.getElementById("prompt");if(ta_.classList.contains("typing")&&!pDirty){cancelAnimationFrame(pType);ta_.value=PTARGET;ta_.classList.remove("typing");}const t=ta_.value;try{await navigator.clipboard.writeText(t);setStat(refMode()==="render"?T("k_ok_render"):refMode()==="photo"?T("k_ok_photo"):T("k_ok"));}catch(e){const ta=document.getElementById("prompt");ta.focus();ta.select();setStat(T("k_err"));}};
 document.addEventListener("click",ev=>{
   if(Date.now()<suppressClose)return;
   if(ev.target.closest(".pop,[data-zone],[data-ex],[data-surf],[data-tile],.tbar"))return;
