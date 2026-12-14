@@ -10,7 +10,9 @@
 *{box-sizing:border-box}
 body{margin:0;background:#1d0a0d;color:var(--paper);font-family:Arial,Helvetica,sans-serif}
 a{color:inherit}
-header,main,footer{max-width:1280px;margin:auto;padding-inline:clamp(16px,5vw,74px)}
+header,main,footer{max-width:2240px;margin:auto;padding-inline:clamp(16px,3.2vw,72px)}
+@media (min-width:1700px){html{font-size:17.5px}.ws{grid-template-columns:minmax(300px,560px) 1fr}}
+@media (min-width:2200px){html{font-size:19px}}
 .tools .infob,.infob{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;letter-spacing:0;text-transform:none}
 .infob span{display:block;font:700 17px/1 Georgia,"Times New Roman",serif;font-style:italic;transform:translate(-0.5px,0.5px)}
 .help{position:fixed;inset:0;z-index:70;background:#000c;display:grid;place-items:center;padding:20px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
@@ -49,7 +51,7 @@ p{line-height:1.52}
 :focus-visible{outline:2px solid var(--sun);outline-offset:3px}
 
 /* Hero */
-.hero{display:grid;grid-template-columns:1fr 1.1fr;min-height:500px;background:#1d0a0d;border:2px solid var(--sun);border-radius:28px;overflow:hidden}
+.hero{display:grid;grid-template-columns:1fr 1.1fr;grid-template-rows:1fr auto;min-height:clamp(500px,64vh,860px);background:#1d0a0d;border:2px solid var(--sun);border-radius:28px;overflow:hidden}
 .intro,.studio{padding:clamp(20px,4vw,48px);min-width:0}
 .intro{display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
 .intro .tag{color:var(--sun)}
@@ -1413,7 +1415,9 @@ async function saveImg(){
 }
 function persVW(vmax,box){
   if(vmax&&box&&box.clientHeight>50)return Math.round(Math.max(380,Math.min(1600,560*box.clientWidth/box.clientHeight)));
-  return innerHeight>innerWidth*1.05?448:960; // Hochformat am Smartphone, Querformat am Monitor
+  if(innerHeight>innerWidth*1.05)return 448; // Hochformat am Smartphone
+  const W=(box&&box.clientWidth)||960,Hd=Math.min(innerHeight*0.74,W/1.45); // Monitor: Breite nutzen, Höhe passend zum Bildschirm
+  return Math.round(Math.max(900,Math.min(1900,560*W/Math.max(300,Hd))));
 }
 function CI_name(){return "Blick_"+camInfo().back;}
 function dl(url,name){const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);}
@@ -1450,7 +1454,7 @@ function initViewer(){
   document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&document.getElementById("viewer").classList.contains("max"))setMax(false);});
   document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&document.getElementById("viewer").classList.contains("max")&&!document.fullscreenElement)setMax(false);});
   let rt=0,lastPortrait=innerHeight>innerWidth*1.05;window.addEventListener("resize",()=>{const pt=innerHeight>innerWidth*1.05,mx=document.getElementById("viewer").classList.contains("max");
-    if(!mx&&pt===lastPortrait)return;lastPortrait=pt;clearTimeout(rt);rt=setTimeout(()=>drawPers(),150);});
+    lastPortrait=pt;clearTimeout(rt);rt=setTimeout(()=>drawPers(),180);});
 }
 
 /* ---------- Start ---------- */
