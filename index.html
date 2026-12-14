@@ -70,6 +70,14 @@ html[data-theme=light] .psum span{border-color:#0003}
 html[data-theme=light] .psum span b{color:#3f4c51}
 #prompt.flash{animation:pfl .9s ease}
 #prompt.typing{border-color:#00BFF5}
+.pwrap{position:relative}
+.pwrap .pdot{position:absolute;left:18px;top:18px;width:12px;height:12px;border-radius:50%;background:currentColor;opacity:0;pointer-events:none;color:var(--sun)}
+.pwrap.empty .pdot{opacity:1;animation:pdot 1.1s ease-in-out infinite}
+@keyframes pdot{0%,100%{transform:scale(.55);opacity:.35}50%{transform:scale(1);opacity:1}}
+#genprompt.attn{animation:attn 1.6s ease-in-out infinite}
+@keyframes attn{0%,100%{box-shadow:0 0 0 0 #00BFF500}50%{box-shadow:0 0 0 6px #00BFF555}}
+#copyprompt:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){.pwrap.empty .pdot,#genprompt.attn{animation:none}}
 @keyframes pfl{0%{border-color:#00BFF5;box-shadow:0 0 0 4px #00BFF555}100%{}}
 .refsel{display:flex;flex-direction:column;gap:6px;margin:6px 0 14px}
 .refsel .tag{margin-bottom:2px}
@@ -403,7 +411,7 @@ html[data-theme=light] .cover figcaption{background:#eef3f5e6;color:#59191f}
     <div class="actions"><button class="prim" id="genprompt" data-i18n="k_gen"></button><button id="copyprompt" data-i18n="k_copy"></button></div>
     <p class="status" id="promptstat" role="status"></p>
   </div>
-  <div><span class="tag" data-i18n="k_sum"></span><div class="psum" id="psum"></div><textarea id="prompt" aria-label="Prompt"></textarea><p class="hint" id="pdirty"></p></div>
+  <div><span class="tag" data-i18n="k_sum"></span><div class="psum" id="psum"></div><div class="pwrap empty" id="pwrap"><textarea id="prompt" aria-label="Prompt"></textarea><span class="pdot" aria-hidden="true"></span></div><p class="hint" id="pdirty"></p></div>
 </section>
 </main>
 <div id="bin" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span data-i18n="bin"></span></div>
@@ -431,7 +439,7 @@ de:{
  hero_tag:"Architekturbiennale Venedig 2027 · Palazzo Bembo",
  lede:"Wie viel Gmünd passt in einen Raum am Canal Grande?",
  vA:"A · Herz",vB:"B · Kopf",vC:"C · Beides",build:"Zusammenbauen ↓",
- k_mood:"Stimmung",k_fmt:"Bildformat",k_extra:"Eigener Zusatz",k_extra_ph:"z. B. Blick durch die Tür auf den Canal Grande",k_gen:"Prompt aus Auswahl erstellen",k_sum:"Das steckt im Prompt",k_made:"Neu erstellt aus der aktuellen Auswahl · {t}",k_dirty:"Von Hand bearbeitet. Neue Änderungen im Raum überschreiben den Text erst, wenn du auf Prompt aus Auswahl erstellen tippst.",m_day:"Tageslicht",m_eve:"Abendlicht",m_open:"Vernissage",m_night:"Nacht",f_169:"Quer 16:9",f_45:"Hoch 4:5",f_11:"Quadrat",f_916:"Story 9:16",s_var:"Variante",s_view:"Blick",s_mid:"Mitte",s_air:"Luftraum",s_floor:"Boden",s_ceil:"Decke",s_band:"Schuttlinie",s_fig:"Mensch",s_ref:"Referenz",s_none:"leer",s_yes:"ja",s_no:"nein",snd_on:"Ton an",snd_off:"Ton aus",mus_play:"Klavier · Pause",mus_paused:"Klavier · weiter",pop_swap:"Austauschen gegen",pop_swap_hint:"Zum Verschieben das Exponat an eine andere Stelle ziehen. Exponate mit Marke stehen schon woanders und wechseln hierher.",v_flip:"Gegenrichtung",v_fig:"Mensch",v_reset:"Zurücksetzen",v_save:"Bild speichern",v_max:"Vollbild",v_min:"Schließen",v_saved:"Bild gespeichert. Im KI Bild Bereich als Referenz verwenden.",v_saveerr:"Bild konnte nicht erzeugt werden.",pers_t:"3D Viewer · Blick nach {z}",fig_l:"Mensch 1,75 m",k_ref:"Referenzbild für Gemini",k_r_render:"Gespeichertes Viewer Bild",k_r_photo:"Foto des leeren Raums",k_r_none:"Ohne Bild, nur Text",k_ok_render:"Prompt kopiert. In Gemini das gespeicherte Viewer Bild mit hochladen.",pers_in:"Perspektive · Blick nach W3",pers_back:"Perspektive · Blick nach W1",flip_in:"Blick nach W1",flip_back:"Blick nach W3",
+ k_mood:"Stimmung",k_fmt:"Bildformat",k_extra:"Eigener Zusatz",k_extra_ph:"z. B. Blick durch die Tür auf den Canal Grande",k_gen:"Prompt aus Auswahl erstellen",k_sum:"Das steckt im Prompt",k_made:"Neu erstellt aus der aktuellen Auswahl · {t}",k_dirty:"Von Hand bearbeitet. Neue Änderungen im Raum überschreiben den Text erst, wenn du auf Prompt aus Auswahl erstellen tippst.",m_day:"Tageslicht",m_eve:"Abendlicht",m_open:"Vernissage",m_night:"Nacht",f_169:"Quer 16:9",f_45:"Hoch 4:5",f_11:"Quadrat",f_916:"Story 9:16",s_var:"Variante",s_view:"Blick",s_mid:"Mitte",s_air:"Luftraum",s_floor:"Boden",s_ceil:"Decke",s_band:"Schuttlinie",s_fig:"Mensch",s_ref:"Referenz",s_none:"leer",s_yes:"ja",s_no:"nein",k_empty:"Noch leer. Stelle den Raum zusammen und tippe dann auf Prompt aus Auswahl erstellen.",k_stale:"Die Auswahl hat sich geändert. Tippe auf Prompt aus Auswahl erstellen, um ihn neu zu schreiben.",snd_on:"Ton an",snd_off:"Ton aus",mus_play:"Klavier · Pause",mus_paused:"Klavier · weiter",pop_swap:"Austauschen gegen",pop_swap_hint:"Zum Verschieben das Exponat an eine andere Stelle ziehen. Exponate mit Marke stehen schon woanders und wechseln hierher.",v_flip:"Gegenrichtung",v_fig:"Mensch",v_reset:"Zurücksetzen",v_save:"Bild speichern",v_max:"Vollbild",v_min:"Schließen",v_saved:"Bild gespeichert. Im KI Bild Bereich als Referenz verwenden.",v_saveerr:"Bild konnte nicht erzeugt werden.",pers_t:"3D Viewer · Blick nach {z}",fig_l:"Mensch 1,75 m",k_ref:"Referenzbild für Gemini",k_r_render:"Gespeichertes Viewer Bild",k_r_photo:"Foto des leeren Raums",k_r_none:"Ohne Bild, nur Text",k_ok_render:"Prompt kopiert. In Gemini das gespeicherte Viewer Bild mit hochladen.",pers_in:"Perspektive · Blick nach W3",pers_back:"Perspektive · Blick nach W1",flip_in:"Blick nach W1",flip_back:"Blick nach W3",
  pers_hint:"Raum 2,12 × 4,55 m, Höhe 3,50 m. Ziehen dreht den Raum, Mausrad oder zwei Finger zoomen, Doppelklick setzt zurück. Exponate ziehen, Wände und Boden antippen.",
  g_tag:"Grundriss",g_h:"Vier Wände.<br>Ein Weg.",
  g_p:"Man kommt vom Flur durch die Tür in W2 und geht durch den breiten Durchgang in W4 weiter zum Nachbarraum 13-A. Exponate auf eine Wand ziehen, oder erst antippen und dann die Wand antippen.",
@@ -462,7 +470,7 @@ it:{
  hero_tag:"Biennale Architettura Venezia 2027 · Palazzo Bembo",
  lede:"Quanta Gmünd entra in una sala sul Canal Grande?",
  vA:"A · Cuore",vB:"B · Mente",vC:"C · Entrambi",build:"Componi ↓",
- k_mood:"Atmosfera",k_fmt:"Formato",k_extra:"Aggiunta personale",k_extra_ph:"per es. vista attraverso la porta sul Canal Grande",k_gen:"Crea prompt dalla selezione",k_sum:"Cosa contiene il prompt",k_made:"Creato dalla selezione attuale · {t}",k_dirty:"Modificato a mano. Le nuove modifiche alla sala sovrascrivono il testo solo quando tocchi Crea prompt dalla selezione.",m_day:"Luce del giorno",m_eve:"Luce serale",m_open:"Vernissage",m_night:"Notte",f_169:"Orizz. 16:9",f_45:"Vert. 4:5",f_11:"Quadrato",f_916:"Story 9:16",s_var:"Variante",s_view:"Vista",s_mid:"Centro",s_air:"Spazio aereo",s_floor:"Pavimento",s_ceil:"Soffitto",s_band:"Linea di macerie",s_fig:"Persona",s_ref:"Riferimento",s_none:"vuota",s_yes:"sì",s_no:"no",snd_on:"Audio on",snd_off:"Audio off",mus_play:"Pianoforte · pausa",mus_paused:"Pianoforte · riprendi",pop_swap:"Sostituisci con",pop_swap_hint:"Per spostarla, trascina l'opera in un altro punto. Le opere con etichetta sono già altrove e si spostano qui.",v_flip:"Direzione opposta",v_fig:"Persona",v_reset:"Reimposta",v_save:"Salva immagine",v_max:"Schermo intero",v_min:"Chiudi",v_saved:"Immagine salvata. Usala come riferimento per l'immagine IA.",v_saveerr:"Impossibile creare l'immagine.",pers_t:"Vista 3D · verso {z}",fig_l:"Persona 1,75 m",k_ref:"Immagine di riferimento per Gemini",k_r_render:"Immagine salvata dalla vista 3D",k_r_photo:"Foto della sala vuota",k_r_none:"Senza immagine, solo testo",k_ok_render:"Prompt copiato. In Gemini carica anche l'immagine salvata dalla vista 3D.",pers_in:"Prospettiva · verso W3",pers_back:"Prospettiva · verso W1",flip_in:"Verso W1",flip_back:"Verso W3",
+ k_mood:"Atmosfera",k_fmt:"Formato",k_extra:"Aggiunta personale",k_extra_ph:"per es. vista attraverso la porta sul Canal Grande",k_gen:"Crea prompt dalla selezione",k_sum:"Cosa contiene il prompt",k_made:"Creato dalla selezione attuale · {t}",k_dirty:"Modificato a mano. Le nuove modifiche alla sala sovrascrivono il testo solo quando tocchi Crea prompt dalla selezione.",m_day:"Luce del giorno",m_eve:"Luce serale",m_open:"Vernissage",m_night:"Notte",f_169:"Orizz. 16:9",f_45:"Vert. 4:5",f_11:"Quadrato",f_916:"Story 9:16",s_var:"Variante",s_view:"Vista",s_mid:"Centro",s_air:"Spazio aereo",s_floor:"Pavimento",s_ceil:"Soffitto",s_band:"Linea di macerie",s_fig:"Persona",s_ref:"Riferimento",s_none:"vuota",s_yes:"sì",s_no:"no",k_empty:"Ancora vuoto. Componi la sala e poi tocca Crea prompt dalla selezione.",k_stale:"La selezione è cambiata. Tocca Crea prompt dalla selezione per riscriverlo.",snd_on:"Audio on",snd_off:"Audio off",mus_play:"Pianoforte · pausa",mus_paused:"Pianoforte · riprendi",pop_swap:"Sostituisci con",pop_swap_hint:"Per spostarla, trascina l'opera in un altro punto. Le opere con etichetta sono già altrove e si spostano qui.",v_flip:"Direzione opposta",v_fig:"Persona",v_reset:"Reimposta",v_save:"Salva immagine",v_max:"Schermo intero",v_min:"Chiudi",v_saved:"Immagine salvata. Usala come riferimento per l'immagine IA.",v_saveerr:"Impossibile creare l'immagine.",pers_t:"Vista 3D · verso {z}",fig_l:"Persona 1,75 m",k_ref:"Immagine di riferimento per Gemini",k_r_render:"Immagine salvata dalla vista 3D",k_r_photo:"Foto della sala vuota",k_r_none:"Senza immagine, solo testo",k_ok_render:"Prompt copiato. In Gemini carica anche l'immagine salvata dalla vista 3D.",pers_in:"Prospettiva · verso W3",pers_back:"Prospettiva · verso W1",flip_in:"Verso W1",flip_back:"Verso W3",
  pers_hint:"Sala 2,12 × 4,55 m, altezza 3,50 m. Trascina per ruotare, rotellina o due dita per lo zoom, doppio clic per reimpostare. Trascina le opere, tocca pareti e pavimento.",
  g_tag:"Pianta",g_h:"Quattro pareti.<br>Un percorso.",
  g_p:"Si arriva dal corridoio attraverso la porta in W2 e si prosegue dal varco più ampio in W4 verso la sala 13-A. Trascina un'opera su una parete, oppure toccala e poi tocca la parete.",
@@ -1224,23 +1232,29 @@ function buildPrompt(){
   return lines.join("\n");
 }
 let pDirty=false,PTARGET="",pType=0;
-function typePrompt(ta,t){ // Schreibmaschine: ab der ersten Änderung neu tippen, schnell
-  cancelAnimationFrame(pType);const from=PTARGET||ta.value;PTARGET=t;
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches||!from&&!ta.value&&document.visibilityState!=="visible"){ta.value=t;return;}
-  let i=0;const old=ta.value;while(i<old.length&&i<t.length&&old[i]===t[i])i++;
-  i=Math.max(0,t.lastIndexOf("\n",i-1)+1); // ab Zeilenanfang der Änderung
-  const total=t.length-i,step=Math.max(6,Math.ceil(total/55));let pos=i;ta.classList.add("typing");
-  const tick=()=>{pos=Math.min(t.length,pos+step);ta.value=t.slice(0,pos)+(pos<t.length?"▍":"");
-    const lh=parseFloat(getComputedStyle(ta).lineHeight)||18;const line=t.slice(0,pos).split("\n").length;const want=line*lh-ta.clientHeight*0.6;if(want>ta.scrollTop)ta.scrollTop=want;
-    if(pos<t.length)pType=requestAnimationFrame(tick);else{ta.value=t;ta.classList.remove("typing");}};
-  pType=requestAnimationFrame(tick);
+function promptUI(){ // Hinweis, wenn die Auswahl sich seit dem letzten Erstellen geändert hat
+  const ta=document.getElementById("prompt");if(!ta)return;const has=!!PTARGET,typing=ta.classList.contains("typing");
+  document.getElementById("pwrap").classList.toggle("empty",!ta.value&&!typing);
+  document.getElementById("copyprompt").disabled=!has||typing;
+  const stale=has&&!typing&&!pDirty&&buildPrompt()!==PTARGET;
+  document.getElementById("genprompt").classList.toggle("attn",stale||!has);
+  if(!pDirty)document.getElementById("pdirty").textContent=stale?T("k_stale"):(has?"":T("k_empty"));
+}
+function streamPrompt(ta,t){ // wie ein Chat: Wort für Wort, mit pulsierendem Punkt
+  clearTimeout(pType);PTARGET=t;ta.value="";ta.scrollTop=0;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ta.value=t;promptUI();return;}
+  const tok=t.match(/\s+|[^\s]+/g)||[];let i=0;ta.classList.add("typing");promptUI();document.getElementById("pwrap").classList.remove("empty");
+  const tick=()=>{i=Math.min(tok.length,i+3+Math.floor(Math.random()*5));
+    ta.value=tok.slice(0,i).join("")+(i<tok.length?" ●":"");
+    const nearEnd=ta.scrollHeight-ta.scrollTop-ta.clientHeight<80;if(nearEnd||ta.scrollHeight>ta.clientHeight)ta.scrollTop=ta.scrollHeight;
+    if(i<tok.length)pType=setTimeout(tick,14+Math.random()*22);else{ta.value=t;ta.classList.remove("typing");promptUI();}};
+  pType=setTimeout(tick,380); // kurzes Nachdenken vor dem ersten Wort
 }
 function updatePrompt(force){
   drawPSum();
   const ta=document.getElementById("prompt");if(!ta)return;
-  if(pDirty&&!force)return;
-  const t=buildPrompt();if(PTARGET!==t||force){typePrompt(ta,t);if(force){ta.classList.remove("flash");void ta.offsetWidth;ta.classList.add("flash");}}
-  pDirty=false;document.getElementById("pdirty").textContent="";
+  if(force){pDirty=false;streamPrompt(ta,buildPrompt());document.getElementById("pdirty").textContent="";}
+  promptUI();
 }
 function drawPSum(){
   const box=document.getElementById("psum");if(!box||!S)return;if(!S.pr)S.pr={mood:"day",fmt:"169",extra:""};const CI=camInfo(),PR=S.pr;
@@ -1474,12 +1488,12 @@ initViewer();
 document.getElementById("reset").onclick=()=>{snap();S=fromPreset(S.v);S.notes="";document.getElementById("notes").value="";selId=null;render();};
 document.querySelectorAll('input[name="refmode"]').forEach(r=>r.onchange=()=>updatePrompt());
 document.getElementById("pextra").oninput=e=>{S.pr=S.pr||{mood:"day",fmt:"169"};S.pr.extra=e.target.value;persist();updatePrompt();};
-document.getElementById("prompt").oninput=()=>{cancelAnimationFrame(pType);document.getElementById("prompt").classList.remove("typing");pDirty=true;document.getElementById("pdirty").textContent=T("k_dirty");};
+document.getElementById("prompt").oninput=()=>{clearTimeout(pType);document.getElementById("prompt").classList.remove("typing");pDirty=true;document.getElementById("pwrap").classList.toggle("empty",!document.getElementById("prompt").value);document.getElementById("pdirty").textContent=T("k_dirty");};
 document.getElementById("genprompt").onclick=()=>{updatePrompt(true);const d=new Date();setStat(T("k_made",{t:d.toLocaleTimeString(LANG==="it"?"it-IT":"de-DE",{hour:"2-digit",minute:"2-digit"})}));};
 document.querySelectorAll("#langsw button").forEach(b=>b.onclick=()=>{LANG=b.dataset.l;lsSet("r13b_lang",LANG);applyStatic();closePop(false);render();});
 document.getElementById("themesw").onclick=()=>setTheme(document.documentElement.dataset.theme==="light"?"dark":"light");
 document.getElementById("share").onclick=async()=>{persist();const st=document.getElementById("sharestat");try{await navigator.clipboard.writeText(shareUrl());st.textContent=T("share_ok");}catch(e){st.textContent=T("share_err");}};
-document.getElementById("copyprompt").onclick=async()=>{const ta_=document.getElementById("prompt");if(ta_.classList.contains("typing")&&!pDirty){cancelAnimationFrame(pType);ta_.value=PTARGET;ta_.classList.remove("typing");}const t=ta_.value;try{await navigator.clipboard.writeText(t);setStat(refMode()==="render"?T("k_ok_render"):refMode()==="photo"?T("k_ok_photo"):T("k_ok"));}catch(e){const ta=document.getElementById("prompt");ta.focus();ta.select();setStat(T("k_err"));}};
+document.getElementById("copyprompt").onclick=async()=>{const ta_=document.getElementById("prompt");if(ta_.classList.contains("typing")){clearTimeout(pType);ta_.value=PTARGET;ta_.classList.remove("typing");promptUI();}const t=ta_.value;if(!t)return;try{await navigator.clipboard.writeText(t);setStat(refMode()==="render"?T("k_ok_render"):refMode()==="photo"?T("k_ok_photo"):T("k_ok"));}catch(e){const ta=document.getElementById("prompt");ta.focus();ta.select();setStat(T("k_err"));}};
 document.addEventListener("click",ev=>{
   if(Date.now()<suppressClose)return;
   if(ev.target.closest(".pop,[data-zone],[data-ex],[data-surf],[data-tile],.tbar"))return;
