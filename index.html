@@ -948,7 +948,7 @@ function drawPers(opt){
   if(above)for(const z of order){const cap={W1:[[-hw-0.22,H,-0.22],[hw+0.22,H,-0.22],[hw,H,0],[-hw,H,0]],W3:[[-hw,H,D],[hw,H,D],[hw+0.22,H,D+0.22],[-hw-0.22,H,D+0.22]],W2:[[hw,H,0],[hw+0.22,H,-0.22],[hw+0.22,H,D+0.22],[hw,H,D]],W4:[[-hw,H,0],[-hw-0.22,H,-0.22],[-hw-0.22,H,D+0.22],[-hw,H,D]]}[z];P(cap,{fill:"#151515","pointer-events":"none"});}
   // Hohlkehle: Wand und Decke gehen in einem Viertelkreis ineinander über
   if(coveOn()&&!above){
-    const rr=COVE_R,NS=LQ?4:9,cc=CEILS[S.ceil].c;
+    const rr=COVE_R,NS=LQ?6:9,cc=CEILS[S.ceil].c;
     const ring=t=>{const d=rr*(1-Math.cos(t)),y=H-rr+rr*Math.sin(t);return {W1:[[hw-d,y,d],[-hw+d,y,d]],W3:[[-hw+d,y,D-d],[hw-d,y,D-d]],W2:[[hw-d,y,D-d],[hw-d,y,d]],W4:[[-hw+d,y,d],[-hw+d,y,D-d]]};};
     for(const z of order){const shade={W3:1,W1:1,W4:0.9,W2:0.95}[z];const wc=S.colors[z];
       for(let k=0;k<NS;k++){const t0=Math.PI/2*k/NS,t1=Math.PI/2*(k+1)/NS,a=ring(t0)[z],b=ring(t1)[z];
@@ -1483,6 +1483,11 @@ function initViewer(){
   const end=ev=>{if(!ptrs.has(ev.pointerId))return;ptrs.delete(ev.pointerId);if(ptrs.size<2)pinch=null;
     if(ptrs.size===0){if(orb&&orb.moved){vTap=Date.now()+350;vEnd();}orb=null;pb.classList.remove("grabbing");}};
   window.addEventListener("pointerup",end);window.addEventListener("pointercancel",end);
+  // Sicherheitsnetz fürs iPhone: wenn der Browser das Scrollen übernimmt, Drehen sauber beenden und voll zeichnen
+  const reset=()=>{if(!ptrs.size&&!LQ)return;ptrs.clear();pinch=null;const was=orb&&orb.moved;orb=null;pb.classList.remove("grabbing");if(LQ||was)vEnd();};
+  window.addEventListener("touchend",()=>setTimeout(reset,60),{passive:true});window.addEventListener("touchcancel",()=>setTimeout(reset,60),{passive:true});
+  let sct=0;window.addEventListener("scroll",()=>{clearTimeout(sct);sct=setTimeout(()=>{if(LQ&&!ptrs.size){LQ=false;drawPers();}},120);},{passive:true});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&LQ){reset();}});
   pb.addEventListener("click",ev=>{if(Date.now()<vTap){ev.stopPropagation();ev.preventDefault();}},true);
   pb.addEventListener("dblclick",ev=>{ev.preventDefault();VIEW={...VIEW0};closePop(false);drawPers();drawPlan();updatePrompt();});
   let wt=0;pb.addEventListener("wheel",ev=>{ev.preventDefault();VIEW.dist*=Math.exp(ev.deltaY*(ev.ctrlKey?0.01:0.0015));clampV();LQ=true;vDraw();clearTimeout(wt);wt=setTimeout(vEnd,180);},{passive:false});
